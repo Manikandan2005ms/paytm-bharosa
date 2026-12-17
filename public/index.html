@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paytm Bharosa – live demo (Team Dooms)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">Paytm <b>Bharosa</b></span>
+    <span class="tagline">Your kirana already trusts you. Now Paytm can too.</span>
+  </div>
+  <div class="top-actions">
+    <span id="aiBadge" class="badge">AI: …</span>
+    <button id="muteBtn" class="ghost" title="Soundbox voice on/off">🔊 Voice on</button>
+    <button id="resetBtn" class="ghost">↺ Reset demo</button>
+  </div>
+</header>
+
+<nav class="script" id="demoScript">
+  <span class="script-title">Demo script</span>
+  <button data-step="1">① Voice udhaar</button>
+  <button data-step="2">② Customer confirms</button>
+  <button data-step="3">③ UPI auto-match</button>
+  <button data-step="4">④ Import old bahi-khata</button>
+  <button data-step="5">⑤ Score → Postpaid</button>
+  <button data-step="6">⑥ Udhaar paid by Postpaid</button>
+  <button data-step="7">⑦ Fraud ring</button>
+</nav>
+
+<main class="panes">
+  <!-- ============ MERCHANT ============ -->
+  <section class="pane merchant">
+    <h2>🏪 Shopkeeper · <span id="merchantName">Sharma Kirana Stores</span></h2>
+
+    <div class="soundbox">
+      <div class="sb-top"><span class="sb-brand">paytm</span><span class="sb-ai">AI Soundbox</span></div>
+      <div class="sb-screen" id="sbScreen">नमस्ते! बोलकर उधारी लिखें</div>
+      <div class="sb-grille"></div>
+      <div class="sb-controls">
+        <select id="langSel" title="Speech language">
+          <option value="mr-IN">मराठी</option>
+          <option value="hi-IN">हिंदी</option>
+          <option value="en-IN">English</option>
+        </select>
+        <button id="micBtn" class="mic" title="Hold to speak">🎙️ Speak</button>
+      </div>
+    </div>
+
+    <form id="entryForm" class="row">
+      <input id="entryText" placeholder="…or type: Sunita tai che 320 udhaar, doodh ani atta" autocomplete="off">
+      <button type="submit">Add</button>
+    </form>
+    <div class="chips" id="sampleChips">
+      <button>Sunita tai che 320 rupaye udhaar, doodh ani atta</button>
+      <button>रमेश भाऊ का 450 उधार लिख दो, तेल और साबुन</button>
+      <button>Kavita tai ne 500 jama kiye</button>
+      <button>Imran bhai ka 180 likh do, bread aur eggs</button>
+    </div>
+
+    <details class="card" open>
+      <summary>📷 Import old bahi-khata page</summary>
+      <div class="import-row">
+        <img id="sampleImg" src="sample-bahi-khata.svg" alt="Sample handwritten ledger page">
+        <div class="import-actions">
+          <label>Customer <select id="importCust"></select></label>
+          <button id="importSampleBtn">Read sample page</button>
+          <label class="file">Upload photo <input type="file" id="importFile" accept="image/png,image/jpeg,image/webp"></label>
+          <small id="importNote" class="muted"></small>
+        </div>
+      </div>
+    </details>
+
+    <details class="card" open>
+      <summary>💸 Incoming UPI payment at the counter</summary>
+      <form id="upiForm" class="upi-grid">
+        <input id="upiName" placeholder="Payer name (as per bank)" value="SUNITA SANJAY PATIL">
+        <input id="upiVpa" placeholder="UPI ID (optional)">
+        <input id="upiAmt" type="number" min="1" value="200">
+        <button type="submit">Receive</button>
+      </form>
+      <div class="chips small">
+        <button data-upi='{"payerName":"SUNITA SANJAY PATIL","vpa":"","amount":200}'>Sunita pays ₹200</button>
+        <button data-upi='{"payerName":"","vpa":"rameshj@ptyes","amount":450}'>Ramesh pays via UPI ID</button>
+        <button data-upi='{"payerName":"Rahul Verma","vpa":"rahulv@ybl","amount":150}'>Walk-in stranger ₹150</button>
+      </div>
+    </details>
+
+    <div class="card">
+      <div class="card-head"><b>Udhaar khata</b><span id="receivables" class="pill"></span></div>
+      <div class="ledger" id="ledger"></div>
+    </div>
+
+    <div class="card loan" id="loanCard"></div>
+  </section>
+
+  <!-- ============ CUSTOMER ============ -->
+  <section class="pane customer">
+    <h2>📱 Customer's phone</h2>
+    <div class="cust-tabs" id="custTabs"></div>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-head" id="phoneHead"></div>
+      <div class="phone-body" id="phoneBody"></div>
+      <div class="phone-foot" id="phoneFoot"></div>
+    </div>
+  </section>
+
+  <!-- ============ CONSOLE ============ -->
+  <section class="pane console">
+    <h2>🏦 Lender &amp; risk console <small>(Paytm as LSP · lender owns policy)</small></h2>
+    <div class="card">
+      <table class="scores" id="scoreTable"></table>
+    </div>
+    <div class="card" id="custDetail"></div>
+    <div class="card">
+      <div class="card-head"><b>Fraud &amp; over-borrowing graph</b><button id="fraudBtn" class="danger small">⚠ Simulate fraud ring</button></div>
+      <svg id="graph" viewBox="0 0 460 260" preserveAspectRatio="xMidYMid meet"></svg>
+      <ul class="flags" id="flags"></ul>
+    </div>
+    <div class="grid2">
+      <div class="card"><b>Model card</b><div id="modelCard" class="small-text"></div></div>
+      <div class="card"><b>Consent log (DPDP)</b><ul id="consents" class="mini-list"></ul></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><b>Activity</b><ul id="activity" class="mini-list"></ul></div>
+      <div class="card"><b>AI calls</b><ul id="aiLog" class="mini-list"></ul></div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" class="modal hidden"><div class="modal-box" id="modalBox"></div></div>
+<script src="app.js"></script>
+</body>
+</html>
